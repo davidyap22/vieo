@@ -1,0 +1,7 @@
+{
+	"extends": "@remotion",
+	"env": {
+		"node": true
+	},
+	"ignorePatterns": ["app/**", "src/components/**"]
+}

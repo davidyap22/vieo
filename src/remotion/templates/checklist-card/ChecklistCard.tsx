@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoFontSize} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -61,6 +62,9 @@ export const ChecklistCard: React.FC<ChecklistCardProps> = (props) => {
 		cardBgColor, cardBorderColor, textColor, accentColor,
 		splitRatio, webcamZoom, webcamOffsetX, webcamOffsetY,
 	} = props;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -90,7 +94,7 @@ export const ChecklistCard: React.FC<ChecklistCardProps> = (props) => {
 				overflow: 'hidden', filter: filterCSS,
 			}}>
 				{webcamSrc ? (
-					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 				) : webcamImageSrc ? (
 					<Img src={webcamImageSrc} style={webcamContentStyle} />
 				) : (
@@ -118,10 +122,10 @@ export const ChecklistCard: React.FC<ChecklistCardProps> = (props) => {
 					transform: `scale(${0.95 + 0.05 * cardSpring})`,
 				}}>
 					{/* Title */}
-					<div style={{marginBottom: 8}}>
+					<div style={{marginBottom: 8, overflow: 'hidden', wordBreak: 'break-word' as const}}>
 						<div style={{
-							fontSize: 28, fontWeight: 700, color: textColor,
-							fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+							fontSize: autoFontSize(title, 28, 350), fontWeight: 700, color: textColor,
+							fontFamily: autoFont(title),
 						}}>
 							{title}
 						</div>
@@ -145,6 +149,7 @@ export const ChecklistCard: React.FC<ChecklistCardProps> = (props) => {
 									opacity: itemSpring,
 									position: 'relative',
 									width: 'calc(50% - 6px)',
+									overflow: 'hidden', wordBreak: 'break-word' as const,
 								}}>
 									<div style={{
 										fontSize: 24, fontWeight: 900, color: textColor,
@@ -154,8 +159,8 @@ export const ChecklistCard: React.FC<ChecklistCardProps> = (props) => {
 									</div>
 									<div>
 										<div style={{
-											fontSize: 18, fontWeight: 600, color: textColor,
-											fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+											fontSize: autoFontSize(item.text, 18, 300), fontWeight: 600, color: textColor,
+											fontFamily: autoFont(item.text),
 										}}>
 											{item.text}
 										</div>
@@ -190,7 +195,7 @@ export const ChecklistCard: React.FC<ChecklistCardProps> = (props) => {
 					background: 'rgba(120, 30, 30, 0.9)',
 					borderRadius: 8, padding: '8px 16px',
 				}}>
-					<div style={{fontSize: 16, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", sans-serif'}}>
+					<div style={{fontSize: 16, fontWeight: 700, color: textColor, fontFamily: autoFont(cornerLabel)}}>
 						{cornerLabel}
 					</div>
 					{cornerSub && (

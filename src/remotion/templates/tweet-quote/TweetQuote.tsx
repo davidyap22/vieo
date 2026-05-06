@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring} from 'remotion';
 import {z} from 'zod';
+import {autoFontSize} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -52,6 +53,12 @@ export const TweetQuote: React.FC<TweetQuoteProps> = (props) => {
 		personZoom, personOffsetX, personOffsetY,
 		tweetZoom, tweetOffsetX, tweetOffsetY,
 	} = props;
+	const personVideoStartFrom = (props as Record<string, unknown>).personVideoStartFrom as number | undefined;
+	const personVideoEndAt = (props as Record<string, unknown>).personVideoEndAt as number | undefined;
+	const personVideoMuted = (props as Record<string, unknown>).personVideoMuted as boolean | undefined;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -101,7 +108,7 @@ export const TweetQuote: React.FC<TweetQuoteProps> = (props) => {
 				overflow: 'hidden', filter: filterCSS,
 			}}>
 				{personVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={personVideoSrc} playbackRate={playbackRate} style={personContentStyle} />
+					<SmartVideo renderMode={renderMode} src={personVideoSrc} playbackRate={playbackRate} startFrom={personVideoStartFrom ? Math.round(personVideoStartFrom * fps) : undefined} endAt={personVideoEndAt ? Math.round(personVideoEndAt * fps) : undefined} muted={personVideoMuted} style={personContentStyle} />
 				) : personImageSrc ? (
 					<Img src={personImageSrc} style={personContentStyle} />
 				) : (
@@ -136,10 +143,11 @@ export const TweetQuote: React.FC<TweetQuoteProps> = (props) => {
 				padding: '24px 40px',
 				opacity: transSpring,
 				transform: `translateY(${10 - 10 * transSpring}px)`,
+				overflow: 'hidden', wordBreak: 'break-word' as const,
 			}}>
 				{translationLine1 && (
 					<div style={{
-						fontSize: 32, fontWeight: 800, color: textColor,
+						fontSize: autoFontSize(translationLine1, 32, 800), fontWeight: 800, color: textColor,
 						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
 						marginBottom: 8,
 					}}>
@@ -148,7 +156,7 @@ export const TweetQuote: React.FC<TweetQuoteProps> = (props) => {
 				)}
 				{translationLine2 && (
 					<div style={{
-						fontSize: 20, color: 'rgba(255,255,255,0.85)',
+						fontSize: autoFontSize(translationLine2, 20, 800), color: 'rgba(255,255,255,0.85)',
 						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
 						lineHeight: 1.5,
 					}}>
@@ -169,7 +177,7 @@ export const TweetQuote: React.FC<TweetQuoteProps> = (props) => {
 					boxShadow: '0 4px 16px rgba(0,0,0,0.4)',
 				}}>
 					{webcamSrc ? (
-						<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+						<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 					) : webcamImageSrc ? (
 						<Img src={webcamImageSrc} style={webcamContentStyle} />
 					) : null}

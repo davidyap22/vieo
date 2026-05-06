@@ -30,6 +30,8 @@ import checklistCard from './templates/checklist-card';
 import bigNumber from './templates/big-number';
 import infoPanel from './templates/info-panel';
 import tweetQuote from './templates/tweet-quote';
+import footballTactical from './templates/football-tactical';
+import footballPrediction from './templates/football-prediction';
 
 export const registry: Record<string, TemplateDefinition> = {
 	[talkingHead.id]: talkingHead,
@@ -63,6 +65,8 @@ export const registry: Record<string, TemplateDefinition> = {
 	[bigNumber.id]: bigNumber,
 	[infoPanel.id]: infoPanel,
 	[tweetQuote.id]: tweetQuote,
+	[footballTactical.id]: footballTactical,
+	[footballPrediction.id]: footballPrediction,
 };
 
 export const templateList = Object.values(registry);
@@ -72,9 +76,18 @@ export const templateList = Object.values(registry);
 export const templateGroups: TemplateGroup[] = [
 	{
 		id: 'xiaolin',
-		name: '小Lin说 · 口播解说',
-		description: '适合 YouTube 知识类口播，搭配标题卡、对比卡、时间轴等叠加元素',
+		name: 'YouTube Commentary',
+		description: 'Templates for YouTube talking-head videos — title cards, comparison cards, timelines, and overlay elements.',
 		gradient: 'from-rose-600/30 via-amber-500/20 to-orange-500/30',
 		accent: '#f59e0b',
+		cover: '/library/Youtube Commentary.jpg',
+	},
+	{
+		id: 'football',
+		name: 'Football',
+		description: 'Templates for football content — match analysis, player profiles, stats, and highlights.',
+		gradient: 'from-emerald-600/30 via-green-500/20 to-teal-500/30',
+		accent: '#10b981',
+		cover: '/library/football.webp',
 	},
 ];

@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, interpolate, spring} from 'remotion';
+import {autoFont} from '@/lib/font-utils';
 import {z} from 'zod';
 import {
 	SubtitleOverlay, subtitleSchema,
@@ -119,6 +120,12 @@ export const BigTextOverlay: React.FC<BigTextOverlayProps> = (props) => {
 		webcamScale, webcamPosX, webcamPosY, webcamSize, webcamBorderColor,
 		mainZoom, mainOffsetX, mainOffsetY,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {width, fps} = useVideoConfig();
@@ -146,7 +153,7 @@ export const BigTextOverlay: React.FC<BigTextOverlayProps> = (props) => {
 			{/* Main video/image */}
 			<AbsoluteFill style={{filter: filterCSS, overflow: 'hidden'}}>
 				{mainVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} style={mainContentStyle} />
+					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={mainContentStyle} />
 				) : mainImageSrc ? (
 					<Img src={mainImageSrc} style={mainContentStyle} />
 				) : null}
@@ -160,7 +167,7 @@ export const BigTextOverlay: React.FC<BigTextOverlayProps> = (props) => {
 				}}>
 					{show1 && <div style={{
 						fontSize: textSize, fontWeight: 900, color: textColor,
-						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+						fontFamily: autoFont(textLine1),
 						textShadow,
 						letterSpacing: '0.1em',
 						...text1Anim,
@@ -169,7 +176,7 @@ export const BigTextOverlay: React.FC<BigTextOverlayProps> = (props) => {
 					</div>}
 					{show2 && <div style={{
 						fontSize: textSize, fontWeight: 900, color: textColor,
-						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+						fontFamily: autoFont(textLine2),
 						textShadow,
 						letterSpacing: '0.1em',
 						...text2Anim,
@@ -192,7 +199,7 @@ export const BigTextOverlay: React.FC<BigTextOverlayProps> = (props) => {
 				boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
 			}}>
 				{webcamSrc ? (
-					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 				) : webcamImageSrc ? (
 					<Img src={webcamImageSrc} style={webcamContentStyle} />
 				) : (

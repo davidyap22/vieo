@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoFontSize} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -51,6 +52,9 @@ export const InfoPanel: React.FC<InfoPanelProps> = (props) => {
 		panelBgColor, panelBorderColor, panelHeaderColor, textColor, accentColor,
 		splitRatio, webcamZoom, webcamOffsetX, webcamOffsetY,
 	} = props;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -79,7 +83,7 @@ export const InfoPanel: React.FC<InfoPanelProps> = (props) => {
 				overflow: 'hidden', filter: filterCSS,
 			}}>
 				{webcamSrc ? (
-					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 				) : webcamImageSrc ? (
 					<Img src={webcamImageSrc} style={webcamContentStyle} />
 				) : (
@@ -112,14 +116,15 @@ export const InfoPanel: React.FC<InfoPanelProps> = (props) => {
 						padding: '20px 30px',
 						display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16,
 						position: 'relative',
+						overflow: 'hidden', wordBreak: 'break-word' as const,
 					}}>
 						{/* Decorative stars */}
 						<div style={{position: 'absolute', left: 20, top: 8, fontSize: 14, color: accentColor, opacity: 0.6}}>
 							{panelIcon} {panelIcon} {panelIcon}
 						</div>
 						<div style={{
-							fontSize: 32, fontWeight: 700, color: textColor,
-							fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+							fontSize: autoFontSize(panelTitle, 32, 350), fontWeight: 700, color: textColor,
+							fontFamily: autoFont(panelTitle),
 							letterSpacing: '0.1em',
 						}}>
 							{panelTitle}
@@ -139,17 +144,18 @@ export const InfoPanel: React.FC<InfoPanelProps> = (props) => {
 									paddingBottom: i < items.length - 1 ? 16 : 0,
 									opacity: itemSpring,
 									transform: `translateY(${10 - 10 * itemSpring}px)`,
+									overflow: 'hidden', wordBreak: 'break-word' as const,
 								}}>
 									<div style={{
-										fontSize: 26, fontWeight: 700, color: textColor,
-										fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+										fontSize: autoFontSize(item.text, 26, 300), fontWeight: 700, color: textColor,
+										fontFamily: autoFont(item.text),
 									}}>
 										{item.text}
 									</div>
 									{item.detail && (
 										<div style={{
-											fontSize: 16, color: 'rgba(224,224,240,0.6)',
-											fontFamily: '"Noto Sans SC", sans-serif',
+											fontSize: autoFontSize(item.detail, 16, 300), color: 'rgba(224,224,240,0.6)',
+											fontFamily: autoFont(item.detail),
 											marginTop: 4,
 										}}>
 											{item.detail}
@@ -169,7 +175,7 @@ export const InfoPanel: React.FC<InfoPanelProps> = (props) => {
 					background: 'rgba(20, 40, 100, 0.9)',
 					borderRadius: 8, padding: '8px 16px',
 				}}>
-					<div style={{fontSize: 16, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", sans-serif'}}>
+					<div style={{fontSize: 16, fontWeight: 700, color: textColor, fontFamily: autoFont(cornerLabel)}}>
 						{cornerLabel}
 					</div>
 					{cornerSub && (

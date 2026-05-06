@@ -42,6 +42,12 @@ export const TalkingHead: React.FC<TalkingHeadProps> = (props) => {
 		webcamBorderRadius, webcamBorderColor,
 		webcamZoom, webcamOffsetY, webcamEntrance,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
@@ -75,7 +81,7 @@ export const TalkingHead: React.FC<TalkingHeadProps> = (props) => {
 				{mainEnded ? (
 					<div style={{width: '100%', height: '100%', backgroundColor: '#000'}} />
 				) : mainVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				) : mainImageSrc ? (
 					<Img src={mainImageSrc} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				) : null}
@@ -94,6 +100,9 @@ export const TalkingHead: React.FC<TalkingHeadProps> = (props) => {
 				webcamBorderRadius={webcamBorderRadius} webcamBorderColor={webcamBorderColor}
 				webcamZoom={webcamZoom} webcamOffsetY={webcamOffsetY} webcamEntrance={webcamEntrance}
 				frame={frame} fps={fps} renderMode={renderMode} playbackRate={playbackRate}
+				webcamStartFrom={webcamStartFrom}
+				webcamEndAt={webcamEndAt}
+				webcamMuted={webcamMuted}
 			/>
 		</AbsoluteFill>
 	);

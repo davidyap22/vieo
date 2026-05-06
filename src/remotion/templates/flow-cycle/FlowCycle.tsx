@@ -151,6 +151,12 @@ export const FlowCycle: React.FC<FlowCycleProps> = (props) => {
 		activeBorderColor, activeBorderWidth, activeGlowSpread, activeBrightness,
 		arrowColor,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
@@ -358,7 +364,7 @@ export const FlowCycle: React.FC<FlowCycleProps> = (props) => {
 
 			{!mainEnded && mainVideoSrc ? (
 				<div style={{position: 'absolute', inset: 0, filter: filterCSS}}>
-					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				</div>
 			) : mainImageSrc ? (
 				<div style={{position: 'absolute', inset: 0, filter: filterCSS}}>
@@ -413,6 +419,9 @@ export const FlowCycle: React.FC<FlowCycleProps> = (props) => {
 				webcamBorderRadius={webcamBorderRadius} webcamBorderColor={webcamBorderColor}
 				webcamZoom={webcamZoom} webcamOffsetY={webcamOffsetY} webcamEntrance={webcamEntrance}
 				frame={frame} fps={fps} playbackRate={playbackRate}
+				webcamStartFrom={webcamStartFrom}
+				webcamEndAt={webcamEndAt}
+				webcamMuted={webcamMuted}
 			/>
 
 			<SubtitleOverlay

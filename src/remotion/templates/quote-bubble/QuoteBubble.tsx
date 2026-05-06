@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring, interpolate} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoFontSize} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	speedSchema,
@@ -164,10 +165,11 @@ export const QuoteBubble: React.FC<QuoteBubbleProps> = (props) => {
 							borderRadius: 20,
 							padding: '40px 50px',
 							maxWidth: 900,
+							overflow: 'hidden', wordBreak: 'break-word' as const,
 						}}>
 							<div style={{
-								fontSize: 38, color: textColor, lineHeight: 1.6,
-								fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+								fontSize: autoFontSize(quoteText, 38, 500), color: textColor, lineHeight: 1.6,
+								fontFamily: autoFont(quoteText),
 								whiteSpace: 'pre-line',
 							}}>
 								{quoteText}

@@ -1,5 +1,6 @@
 import {app, BrowserWindow} from 'electron';
 import path from 'path';
+import {config as dotenvConfig} from 'dotenv';
 import {applyGpuFlags} from './gpu-config';
 import {registerIpcHandlers} from './ipc-handlers';
 import {ensureBundle} from './bundle-cache';
@@ -7,6 +8,11 @@ import {ensureBundle} from './bundle-cache';
 const isDev = !app.isPackaged;
 const PORT = 4000;
 const PROJECT_ROOT = isDev ? path.resolve(__dirname, '..') : path.resolve(process.resourcesPath!, 'app');
+
+// Load .env.local for API keys
+dotenvConfig({path: path.join(PROJECT_ROOT, '.env.local')});
+dotenvConfig({path: path.join(PROJECT_ROOT, '.env')});
+console.log('[ENV] ANTHROPIC_API_KEY:', process.env.ANTHROPIC_API_KEY ? 'loaded' : 'MISSING');
 
 // Apply GPU flags before app.ready
 applyGpuFlags();

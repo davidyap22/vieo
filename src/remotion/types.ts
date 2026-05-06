@@ -12,7 +12,10 @@ export type EditorControlType =
 	| 'gradient-picker'
 	| 'text'
 	| 'textarea'
-	| 'table-editor';
+	| 'table-editor'
+	| 'timecode'
+	| 'videoTrim'
+	| 'videoMute';
 
 export interface EditorControl {
 	type: EditorControlType;
@@ -29,6 +32,10 @@ export interface EditorControl {
 	options?: {value: string; label?: string}[];
 	/** table-editor: prop key for the headers string */
 	headersPropKey?: string;
+	/** videoTrim: the propKey of the video URL to read duration from */
+	videoPropKey?: string;
+	/** videoTrim: propKey for the endAt value (seconds) */
+	endPropKey?: string;
 }
 
 export interface EditorTab {
@@ -63,6 +70,7 @@ export interface TemplateGroup {
 	gradient: string;
 	accent: string;
 	icon?: string;
+	cover?: string;
 }
 
 export interface TemplateDefinition<T extends z.ZodObject<z.ZodRawShape> = z.ZodObject<z.ZodRawShape>> {
@@ -70,7 +78,7 @@ export interface TemplateDefinition<T extends z.ZodObject<z.ZodRawShape> = z.Zod
 	name: string;
 	category: string;
 	/** Group ID — templates with the same group are shown together */
-	group?: string;
+	group?: string | string[];
 	tags: string[];
 	ratio: {width: number; height: number};
 	fps: number;

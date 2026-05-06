@@ -41,6 +41,8 @@ export async function POST(req: NextRequest) {
 		};
 		delete inputProps.templateId;
 		delete inputProps.durationInFrames;
+		delete inputProps.compositionWidth;
+		delete inputProps.compositionHeight;
 		delete inputProps.mediaFields;
 
 		for (const field of mediaFields) {
@@ -63,6 +65,12 @@ export async function POST(req: NextRequest) {
 
 		if (props.durationInFrames) {
 			composition.durationInFrames = props.durationInFrames;
+		}
+		if (props.compositionWidth) {
+			composition.width = props.compositionWidth;
+		}
+		if (props.compositionHeight) {
+			composition.height = props.compositionHeight;
 		}
 
 		console.log('[Export] Rendering %d frames at %d fps...', composition.durationInFrames, composition.fps);

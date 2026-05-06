@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, interpolate} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoFontSize} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -117,6 +118,9 @@ export const ScatteredPoints: React.FC<ScatteredPointsProps> = (props) => {
 		item6X, item6Y, item6Scale, item6AppearAt, item6HlOn, item6HlOff,
 		cornerAppearAt,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
@@ -179,7 +183,7 @@ export const ScatteredPoints: React.FC<ScatteredPointsProps> = (props) => {
 				{mainSrc && isImageSrc(mainSrc) ? (
 					<Img src={mainSrc} style={mainContentStyle} />
 				) : mainSrc ? (
-					<SmartVideo renderMode={renderMode} src={mainSrc} playbackRate={playbackRate} style={mainContentStyle} />
+					<SmartVideo renderMode={renderMode} src={mainSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={mainContentStyle} />
 				) : null}
 			</AbsoluteFill>
 
@@ -212,12 +216,13 @@ export const ScatteredPoints: React.FC<ScatteredPointsProps> = (props) => {
 							opacity: fade,
 							transform: `scale(${0.8 + 0.2 * fade})`,
 							boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
+							overflow: 'hidden', wordBreak: 'break-word' as const,
 						}}>
 							<div style={{fontSize: 38, fontWeight: 900, color: textColor, fontFamily: 'sans-serif', minWidth: 36}}>
 								{i + 1}
 							</div>
 							<div>
-								<div style={{fontSize: 30, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif'}}>
+								<div style={{fontSize: autoFontSize(item.text, 30, 250), fontWeight: 700, color: textColor, fontFamily: autoFont(item.text)}}>
 									{item.text}
 								</div>
 								{item.sub && (
@@ -243,7 +248,7 @@ export const ScatteredPoints: React.FC<ScatteredPointsProps> = (props) => {
 						opacity: fade,
 						boxShadow: '0 2px 12px rgba(0,0,0,0.3)',
 					}}>
-						<div style={{fontSize: 16, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", sans-serif'}}>
+						<div style={{fontSize: 16, fontWeight: 700, color: textColor, fontFamily: autoFont(cornerLabel)}}>
 							{cornerLabel}
 						</div>
 						{cornerSub && (

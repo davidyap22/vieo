@@ -36,6 +36,9 @@ export interface WebcamPiPProps {
 	fps: number;
 	renderMode: 'preview' | 'render';
 	playbackRate?: number;
+	webcamStartFrom?: number;
+	webcamEndAt?: number;
+	webcamMuted?: boolean;
 }
 
 export const WebcamPiP: React.FC<WebcamPiPProps> = ({
@@ -44,7 +47,7 @@ export const WebcamPiP: React.FC<WebcamPiPProps> = ({
 	webcamPosX, webcamPosY, webcamRotation,
 	webcamBorderRadius, webcamBorderColor,
 	webcamZoom, webcamOffsetY, webcamEntrance,
-	frame, fps, renderMode, playbackRate,
+	frame, fps, renderMode, playbackRate, webcamStartFrom, webcamEndAt, webcamMuted,
 }) => {
 	const springProgress = spring({fps, frame, config: {damping: 80}, durationInFrames: 20});
 	let entranceScale = 1;
@@ -85,7 +88,7 @@ export const WebcamPiP: React.FC<WebcamPiPProps> = ({
 			}}
 		>
 			{webcamSrc ? (
-				<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={contentStyle} />
+				<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={contentStyle} />
 			) : webcamImageSrc ? (
 				<Img src={webcamImageSrc} style={contentStyle} />
 			) : (

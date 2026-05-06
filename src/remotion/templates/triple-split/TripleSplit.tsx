@@ -48,6 +48,15 @@ export const TripleSplit: React.FC<TripleSplitProps> = (props) => {
 		src2Zoom, src2OffsetX, src2OffsetY,
 		src3Zoom, src3OffsetX, src3OffsetY,
 	} = props;
+	const src1StartFrom = (props as Record<string, unknown>).src1StartFrom as number | undefined;
+	const src1EndAt = (props as Record<string, unknown>).src1EndAt as number | undefined;
+	const src1Muted = (props as Record<string, unknown>).src1Muted as boolean | undefined;
+	const src2StartFrom = (props as Record<string, unknown>).src2StartFrom as number | undefined;
+	const src2EndAt = (props as Record<string, unknown>).src2EndAt as number | undefined;
+	const src2Muted = (props as Record<string, unknown>).src2Muted as boolean | undefined;
+	const src3StartFrom = (props as Record<string, unknown>).src3StartFrom as number | undefined;
+	const src3EndAt = (props as Record<string, unknown>).src3EndAt as number | undefined;
+	const src3Muted = (props as Record<string, unknown>).src3Muted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {width, fps} = useVideoConfig();
@@ -97,9 +106,9 @@ export const TripleSplit: React.FC<TripleSplitProps> = (props) => {
 	};
 
 	const panels = [
-		{src: src1, zoom: src1Zoom, offX: src1OffsetX, offY: src1OffsetY},
-		{src: src2, zoom: src2Zoom, offX: src2OffsetX, offY: src2OffsetY},
-		{src: src3, zoom: src3Zoom, offX: src3OffsetX, offY: src3OffsetY},
+		{src: src1, zoom: src1Zoom, offX: src1OffsetX, offY: src1OffsetY, startFrom: src1StartFrom, endAt: src1EndAt, muted: src1Muted},
+		{src: src2, zoom: src2Zoom, offX: src2OffsetX, offY: src2OffsetY, startFrom: src2StartFrom, endAt: src2EndAt, muted: src2Muted},
+		{src: src3, zoom: src3Zoom, offX: src3OffsetX, offY: src3OffsetY, startFrom: src3StartFrom, endAt: src3EndAt, muted: src3Muted},
 	];
 
 	const panelWidth = 100 / 3;
@@ -122,7 +131,7 @@ export const TripleSplit: React.FC<TripleSplitProps> = (props) => {
 							{p.src && isImageSrc(p.src) ? (
 								<Img src={p.src} style={contentStyle} />
 							) : p.src ? (
-								<SmartVideo renderMode={renderMode} src={p.src} playbackRate={playbackRate} style={contentStyle} />
+								<SmartVideo renderMode={renderMode} src={p.src} playbackRate={playbackRate} startFrom={p.startFrom ? Math.round(p.startFrom * fps) : undefined} endAt={p.endAt ? Math.round(p.endAt * fps) : undefined} muted={p.muted} style={contentStyle} />
 							) : (
 								<div style={{width: '100%', height: '100%', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#666', fontSize: 16, fontFamily: 'sans-serif'}}>
 									Panel {i + 1}

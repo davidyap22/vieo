@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {autoSerifFont} from '@/lib/font-utils';
 import {z} from 'zod';
 import {SmartVideo, speedSchema, videoFilterSchema, buildFilterCSS, HalftoneOverlay, halftoneSchema, VignetteOverlay, vignetteSchema} from '@/remotion/components';
 
@@ -55,6 +56,9 @@ export const CinematicTitle: React.FC<CinematicTitleProps> = (props) => {
 		vignetteStrength, vignetteColor,
 		entrance,
 	} = props;
+	const videoStartFrom = (props as Record<string, unknown>).videoStartFrom as number | undefined;
+	const videoEndAt = (props as Record<string, unknown>).videoEndAt as number | undefined;
+	const videoMuted = (props as Record<string, unknown>).videoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
@@ -90,7 +94,7 @@ export const CinematicTitle: React.FC<CinematicTitleProps> = (props) => {
 				{videoSrc ? (
 					isImageSrc(videoSrc)
 						? <Img src={videoSrc} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-						: <SmartVideo renderMode={renderMode} src={videoSrc} playbackRate={playbackRate} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+						: <SmartVideo renderMode={renderMode} src={videoSrc} playbackRate={playbackRate} startFrom={videoStartFrom ? Math.round(videoStartFrom * fps) : undefined} endAt={videoEndAt ? Math.round(videoEndAt * fps) : undefined} muted={videoMuted} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				) : imageSrc ? (
 					<Img src={imageSrc} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 				) : (
@@ -148,7 +152,7 @@ export const CinematicTitle: React.FC<CinematicTitleProps> = (props) => {
 						style={{
 							fontSize: titleCnSize,
 							fontWeight: 900,
-							fontFamily: '"Noto Serif SC", "Source Han Serif SC", "SimSun", serif',
+							fontFamily: autoSerifFont(titleCn),
 							letterSpacing: titleCnSize * 0.15,
 							background: metalGradient,
 							WebkitBackgroundClip: 'text',

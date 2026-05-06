@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoFontSize, autoSpacing} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	speedSchema,
@@ -67,18 +68,18 @@ export const TopicBadge: React.FC<TopicBadgeProps> = (props) => {
 						borderRadius: 20,
 						fontSize: 16, color: textColor,
 						fontFamily: 'sans-serif',
-						letterSpacing: '0.25em',
+						letterSpacing: autoSpacing(category, '0.25em', '0.02em'),
 						whiteSpace: 'nowrap',
 					}}>
 						{category}
 					</div>
 
 					{/* Left text */}
-					<div style={{flex: 1}}>
+					<div style={{flex: 1, overflow: 'hidden', wordBreak: 'break-word' as const}}>
 						<div style={{
-							fontSize: 80, fontWeight: 700, color: textColor,
-							fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-							letterSpacing: '0.2em',
+							fontSize: autoFontSize(titleCn, 80, 600), fontWeight: 700, color: textColor,
+							fontFamily: autoFont(titleCn),
+							letterSpacing: autoSpacing(titleCn, '0.2em', '0.01em'),
 							marginBottom: 16,
 						}}>
 							{titleCn}
@@ -86,7 +87,7 @@ export const TopicBadge: React.FC<TopicBadgeProps> = (props) => {
 						<div style={{
 							fontSize: 20, color: 'rgba(224,224,240,0.6)',
 							fontFamily: 'sans-serif',
-							letterSpacing: '0.3em', textTransform: 'uppercase',
+							letterSpacing: autoSpacing(titleEn, '0.3em', '0.02em'), textTransform: 'uppercase',
 						}}>
 							{titleEn}
 						</div>
@@ -106,7 +107,7 @@ export const TopicBadge: React.FC<TopicBadgeProps> = (props) => {
 							<Img src={badgeImageSrc} style={{width: 80, height: 80, borderRadius: '50%', objectFit: 'cover'}} />
 						) : (
 							<div style={{
-								fontSize: 36, fontWeight: 700, color: textColor,
+								fontSize: autoFontSize(badgeText, 36, 400), fontWeight: 700, color: textColor,
 								fontFamily: 'sans-serif',
 							}}>
 								{badgeText}

@@ -21,12 +21,41 @@ declare global {
 		electronAPI?: {
 			exportVideo: (payload: Record<string, unknown>) => Promise<{
 				success: boolean;
-				data?: string;
+				url?: string;
 				filename?: string;
 				error?: string;
 			}>;
 			onExportProgress: (callback: (progress: number, message: string) => void) => () => void;
 			uploadFile: (filePath: string) => Promise<{url: string}>;
+			transcribeVideo: (payload: {videoPath: string; model?: string}) => Promise<{
+				success: boolean;
+				data?: unknown;
+				error?: string;
+			}>;
+			onTranscribeProgress: (callback: (progress: number) => void) => () => void;
+			onTranscribeStatus: (callback: (status: string) => void) => () => void;
+			extractKeywords: (text: string) => Promise<{
+				success: boolean;
+				data?: string[];
+				error?: string;
+			}>;
+			infiniteTalkGenerate: (payload: {imageData: number[]; imageName: string; voiceId: string; script: string; aspectRatio?: string; extraImages?: Array<{data: number[]; name: string}>; segments?: Array<{text: string; speed: number; emotion?: string}>; audioData?: number[]; audioName?: string}) => Promise<{
+				success: boolean;
+				jobId?: string;
+				error?: string;
+			}>;
+			infiniteTalkCancel: (jobId: string) => Promise<{success: boolean}>;
+			infiniteTalkStatus: (jobId: string) => Promise<{
+				success: boolean;
+				data?: {status: string; progress: number; statusText: string; error?: string};
+				error?: string;
+			}>;
+			infiniteTalkVideo: (jobId: string) => Promise<{
+				success: boolean;
+				data?: string;
+				error?: string;
+			}>;
+			onInfiniteTalkProgress: (callback: (progress: number, statusText: string) => void) => () => void;
 			platform: string;
 		};
 	}
@@ -54,15 +83,15 @@ async function exportViaElectron(
 			throw new Error(result.error || 'Export failed');
 		}
 
-		// Convert base64 back to blob
-		const binary = atob(result.data!);
-		const bytes = new Uint8Array(binary.length);
-		for (let i = 0; i < binary.length; i++) {
-			bytes[i] = binary.charCodeAt(i);
-		}
+		// Fetch the rendered file via HTTP — file is served from public/uploads
+		// (Streaming via HTTP avoids the IPC base64 OOM crash for long videos)
+		const url = result.url!;
+		const res = await fetch(url);
+		if (!res.ok) throw new Error(`Failed to fetch exported video: ${res.status}`);
+		const blob = await res.blob();
 
 		return {
-			blob: new Blob([bytes], {type: 'video/mp4'}),
+			blob,
 			filename: result.filename || `${payload.templateId}-export.mp4`,
 		};
 	} finally {

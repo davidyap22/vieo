@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, interpolate} from 'remotion';
 import {z} from 'zod';
+import {autoFont} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -100,6 +101,9 @@ export const NumberedList: React.FC<NumberedListProps> = (props) => {
 		item1HlOn, item1HlOff, item2HlOn, item2HlOff, item3HlOn, item3HlOff,
 		item4HlOn, item4HlOff, item5HlOn, item5HlOff,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
@@ -167,7 +171,7 @@ export const NumberedList: React.FC<NumberedListProps> = (props) => {
 				{mainSrc && isImageSrc(mainSrc) ? (
 					<Img src={mainSrc} style={mainContentStyle} />
 				) : mainSrc ? (
-					<SmartVideo renderMode={renderMode} src={mainSrc} playbackRate={playbackRate} style={mainContentStyle} />
+					<SmartVideo renderMode={renderMode} src={mainSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={mainContentStyle} />
 				) : null}
 			</AbsoluteFill>
 
@@ -201,7 +205,7 @@ export const NumberedList: React.FC<NumberedListProps> = (props) => {
 								transform: `translateX(${-30 + 30 * fade}px) scale(${scale})`,
 								transformOrigin: 'left center',
 							}}>
-								<div style={{fontSize: 22, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif'}}>
+								<div style={{fontSize: 22, fontWeight: 700, color: textColor, fontFamily: autoFont(titleText)}}>
 									{titleText}
 								</div>
 								{titleSub && (
@@ -247,7 +251,7 @@ export const NumberedList: React.FC<NumberedListProps> = (props) => {
 									{i + 1}
 								</div>
 								<div>
-									<div style={{fontSize: 18, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif'}}>
+									<div style={{fontSize: 18, fontWeight: 700, color: textColor, fontFamily: autoFont(item.text)}}>
 										{item.text}
 									</div>
 									{item.sub && (
@@ -283,7 +287,7 @@ export const NumberedList: React.FC<NumberedListProps> = (props) => {
 								transform: `translateX(${-30 + 30 * fade}px) scale(${scale})`,
 								transformOrigin: 'left center',
 							}}>
-								<div style={{fontSize: 18, fontWeight: 700, color: textColor, fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif'}}>
+								<div style={{fontSize: 18, fontWeight: 700, color: textColor, fontFamily: autoFont(footerText)}}>
 									{footerText}
 								</div>
 								{footerSub && (

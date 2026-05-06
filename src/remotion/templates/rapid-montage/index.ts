@@ -11,21 +11,26 @@ const clipDefaultProps: Record<string, unknown> = {};
 
 for (let i = 1; i <= 10; i++) {
 	clipControls.push(
-		{type: 'upload', propKey: `clip${i}Src`, label: `素材 ${i}`, accept: 'image/*,video/*'},
-		{type: 'number', propKey: `clip${i}Duration`, label: `持续时间 ${i}（秒）`, step: 0.01},
+		{type: 'upload', propKey: `clip${i}Src`, label: `Clip ${i}`, accept: 'image/*,video/*'},
+		{type: 'videoTrim', propKey: `clip${i}StartFrom`, label: 'Select Range', videoPropKey: `clip${i}Src`, endPropKey: `clip${i}EndAt`},
+		{type: 'videoMute', propKey: `clip${i}Muted`, label: `Mute Clip ${i}`},
+		{type: 'number', propKey: `clip${i}Duration`, label: `Duration ${i} (s)`, step: 0.01},
 	);
 	clipResetDefaults[`clip${i}Src`] = '';
 	clipResetDefaults[`clip${i}Duration`] = 0.5;
 	clipDefaultProps[`clip${i}Src`] = '';
 	clipDefaultProps[`clip${i}Duration`] = 0.5;
+	clipDefaultProps[`clip${i}StartFrom`] = 0;
+	clipDefaultProps[`clip${i}EndAt`] = 0;
+	clipDefaultProps[`clip${i}Muted`] = false;
 }
 
 const definition: TemplateDefinition = {
 	id: 'RapidMontage',
-	name: '快剪蒙太奇 Rapid Montage',
+	name: 'Rapid Montage',
 	category: 'Cinematic',
 	group: 'xiaolin',
-	tags: ['快剪', '蒙太奇', 'Montage', '快速', '转场'],
+	tags: ['Quick Cut', 'Montage', 'Montage', 'Rapid', 'Transition'],
 	ratio: {width: 1920, height: 1080},
 	fps: 30,
 	defaultDuration: 150,
@@ -42,6 +47,9 @@ const definition: TemplateDefinition = {
 		bgNoiseColor1: '#1a1a2e',
 		bgNoiseColor2: '#333',
 		bgVideoSrc: '',
+		bgVideoStartFrom: 0,
+		bgVideoEndAt: 0,
+		bgVideoMuted: false,
 		subtitles: [],
 		subtitleFontSize: 48,
 		subtitleColor: '#ffffff',
@@ -68,21 +76,21 @@ const definition: TemplateDefinition = {
 		tabs: [
 			{
 				id: 'transition',
-				label: '转场',
+				label: 'Transition',
 				icon: React.createElement('svg', {width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5},
 					React.createElement('path', {d: 'M13 5H1v14h12M11 5h12v14H11'}),
 				),
 				controls: [
-					{type: 'select', propKey: 'transitionType', label: '转场类型', options: [
-						{value: 'cut', label: '硬切 Cut'},
-						{value: 'zoom', label: '缩放 Zoom'},
-						{value: 'slide', label: '滑动 Slide'},
-						{value: 'fade', label: '淡入 Fade'},
+					{type: 'select', propKey: 'transitionType', label: 'Transition Type', options: [
+						{value: 'cut', label: 'Cut'},
+						{value: 'zoom', label: 'Zoom'},
+						{value: 'slide', label: 'Slide'},
+						{value: 'fade', label: 'Fade'},
 					]},
-					{type: 'slider', propKey: 'transitionFrames', label: '转场帧数', min: 1, max: 15, step: 1, suffix: 'f'},
-					{type: 'slider', propKey: 'kenBurnsAmount', label: 'Ken Burns 缩放量', min: 0, max: 20, step: 1, suffix: '%'},
-					{type: 'slider', propKey: 'playbackRate', label: '播放速度', min: 25, max: 400, step: 25, suffix: '%'},
-					{type: 'color', propKey: 'flashColor', label: '闪光颜色'},
+					{type: 'slider', propKey: 'transitionFrames', label: 'Transition Frames', min: 1, max: 15, step: 1, suffix: 'f'},
+					{type: 'slider', propKey: 'kenBurnsAmount', label: 'Ken Burns Amount', min: 0, max: 20, step: 1, suffix: '%'},
+					{type: 'slider', propKey: 'playbackRate', label: 'Playback Speed', min: 25, max: 400, step: 25, suffix: '%'},
+					{type: 'color', propKey: 'flashColor', label: 'Flash Color'},
 				],
 				resetDefaults: {
 					transitionType: 'zoom', transitionFrames: 6,
@@ -91,7 +99,7 @@ const definition: TemplateDefinition = {
 			},
 			{
 				id: 'media',
-				label: '素材',
+				label: 'Media',
 				icon: React.createElement('svg', {width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5},
 					React.createElement('rect', {x: 2, y: 2, width: 20, height: 20, rx: 2}),
 					React.createElement('circle', {cx: 8, cy: 8, r: 2}),
@@ -102,7 +110,7 @@ const definition: TemplateDefinition = {
 			},
 			{
 				id: 'bg',
-				label: '背景',
+				label: 'Background',
 				icon: React.createElement('svg', {width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5},
 					React.createElement('rect', {x: 3, y: 3, width: 18, height: 18, rx: 2}),
 					React.createElement('path', {d: 'M3 9h18'}),
@@ -113,7 +121,7 @@ const definition: TemplateDefinition = {
 			},
 			{
 				id: 'filter',
-				label: '滤镜',
+				label: 'Filter',
 				icon: React.createElement('svg', {width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5},
 					React.createElement('circle', {cx: 12, cy: 12, r: 10}),
 					React.createElement('path', {d: 'M12 2a10 10 0 0110 10'}),

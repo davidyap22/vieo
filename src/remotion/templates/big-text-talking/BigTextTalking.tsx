@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, interpolate, spring} from 'remotion';
+import {autoFont} from '@/lib/font-utils';
 import {z} from 'zod';
 import {
 	SubtitleOverlay, subtitleSchema,
@@ -86,6 +87,9 @@ export const BigTextTalking: React.FC<BigTextTalkingProps> = (props) => {
 		text1AppearAt, text2AppearAt,
 		mainZoom, mainOffsetX, mainOffsetY,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {width, fps} = useVideoConfig();
@@ -108,7 +112,7 @@ export const BigTextTalking: React.FC<BigTextTalkingProps> = (props) => {
 			{/* Full-screen talking head video */}
 			<AbsoluteFill style={{filter: filterCSS, overflow: 'hidden'}}>
 				{mainVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} style={mainContentStyle} />
+					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={mainContentStyle} />
 				) : mainImageSrc ? (
 					<Img src={mainImageSrc} style={mainContentStyle} />
 				) : null}
@@ -123,7 +127,7 @@ export const BigTextTalking: React.FC<BigTextTalkingProps> = (props) => {
 				}}>
 					{show1 && <div style={{
 						fontSize: textSize, fontWeight: 900, color: textColor,
-						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+						fontFamily: autoFont(textLine1),
 						textShadow, letterSpacing: '0.1em',
 						...text1Anim,
 					}}>
@@ -131,7 +135,7 @@ export const BigTextTalking: React.FC<BigTextTalkingProps> = (props) => {
 					</div>}
 					{show2 && <div style={{
 						fontSize: textSize, fontWeight: 900, color: textColor,
-						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
+						fontFamily: autoFont(textLine2),
 						textShadow, letterSpacing: '0.1em',
 						...text2Anim,
 					}}>

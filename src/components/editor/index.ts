@@ -7,3 +7,5 @@ export {SelectGrid} from './SelectGrid';
 export {TextInput} from './TextInput';
 export {TextArea} from './TextArea';
 export {TableEditorModal} from './TableEditorModal';
+export {TimecodeInput} from './TimecodeInput';
+export {VideoTrimControl} from './VideoTrimControl';

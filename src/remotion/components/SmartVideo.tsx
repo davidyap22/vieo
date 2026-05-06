@@ -12,15 +12,26 @@ export interface SmartVideoProps {
 	style?: React.CSSProperties;
 	className?: string;
 	playbackRate?: number;
+	/** Start playback from this frame offset */
+	startFrom?: number;
+	/** End playback at this frame */
+	endAt?: number;
+	/** Mute audio */
+	muted?: boolean;
+	/** Volume 0-1 */
+	volume?: number;
 }
 
 /**
  * Switches between Video (browser preview, supports blob URLs)
  * and OffthreadVideo (server-side render, requires http URLs).
- * Supports playbackRate for speed control (0.25x – 4x).
+ * Supports playbackRate, startFrom, endAt, muted, volume.
  */
-export const SmartVideo: React.FC<SmartVideoProps> = ({renderMode, src, style, className, playbackRate = 100}) => {
-	const Comp = renderMode === 'render' ? OffthreadVideo : Video;
+export const SmartVideo: React.FC<SmartVideoProps> = ({renderMode, src, style, className, playbackRate = 100, startFrom, endAt, muted, volume}) => {
 	const rate = playbackRate / 100;
-	return <Comp src={src} style={style} className={className} playbackRate={rate} />;
+	const vol = muted ? 0 : (volume ?? 1);
+	if (renderMode === 'render') {
+		return <OffthreadVideo src={src} style={style} className={className} playbackRate={rate} startFrom={startFrom} endAt={endAt} volume={vol} />;
+	}
+	return <Video src={src} style={style} className={className} playbackRate={rate} startFrom={startFrom} endAt={endAt} volume={vol} muted={muted} pauseWhenBuffering />;
 };

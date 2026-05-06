@@ -45,9 +45,15 @@ export const SplitScreen: React.FC<SplitScreenProps> = (props) => {
 		webcamZoom, webcamOffsetX, webcamOffsetY,
 		mainZoom, mainOffsetX, mainOffsetY,
 	} = props;
+	const mainVideoStartFrom = (props as Record<string, unknown>).mainVideoStartFrom as number | undefined;
+	const mainVideoEndAt = (props as Record<string, unknown>).mainVideoEndAt as number | undefined;
+	const mainVideoMuted = (props as Record<string, unknown>).mainVideoMuted as boolean | undefined;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
-	const {width} = useVideoConfig();
+	const {width, fps} = useVideoConfig();
 
 	const filterCSS = buildFilterCSS({filterGrayscale, filterBrightness, filterContrast, filterSepia, filterHueRotate, filterSaturate});
 	const mainEnded = mainDurationInFrames > 0 && frame >= mainDurationInFrames;
@@ -73,7 +79,7 @@ export const SplitScreen: React.FC<SplitScreenProps> = (props) => {
 			{/* Left: Webcam */}
 			<div style={{position: 'absolute', left: 0, top: 0, width: leftW, height: '100%', overflow: 'hidden'}}>
 				{webcamSrc ? (
-					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 				) : webcamImageSrc ? (
 					<Img src={webcamImageSrc} style={webcamContentStyle} />
 				) : (
@@ -86,7 +92,7 @@ export const SplitScreen: React.FC<SplitScreenProps> = (props) => {
 			{/* Right: Main video (with filter) */}
 			<div style={{position: 'absolute', left: leftW, top: 0, width: rightW, height: '100%', overflow: 'hidden', filter: filterCSS}}>
 				{!mainEnded && mainVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} style={mainContentStyle} />
+					<SmartVideo renderMode={renderMode} src={mainVideoSrc} playbackRate={playbackRate} startFrom={mainVideoStartFrom ? Math.round(mainVideoStartFrom * fps) : undefined} endAt={mainVideoEndAt ? Math.round(mainVideoEndAt * fps) : undefined} muted={mainVideoMuted} style={mainContentStyle} />
 				) : mainImageSrc ? (
 					<Img src={mainImageSrc} style={mainContentStyle} />
 				) : (

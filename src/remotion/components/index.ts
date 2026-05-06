@@ -7,3 +7,5 @@ export {HalftoneOverlay, halftoneSchema} from './HalftoneOverlay';
 export {videoFilterSchema, buildFilterCSS, videoFilterControls, videoFilterDefaults} from './VideoFilter';
 export {VignetteOverlay, vignetteSchema} from './VignetteOverlay';
 export {FilmGrainOverlay, filmGrainSchema} from './FilmGrainOverlay';
+export {TikTokCaptionOverlay, tikTokCaptionSchema} from './TikTokCaptionOverlay';
+export {TemplateCaptionOverlay} from './TemplateCaptionOverlay';

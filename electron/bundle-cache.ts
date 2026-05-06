@@ -22,7 +22,23 @@ function computeSourceHash(projectRoot: string): string {
 		'src/remotion/Root.tsx',
 		'src/remotion/registry.ts',
 		'src/remotion/webpack-override.ts',
+		'src/remotion/types.ts',
 	];
+
+	// Also hash all template index.ts files so schema changes trigger rebundle
+	const templatesDir = path.join(projectRoot, 'src/remotion/templates');
+	if (fs.existsSync(templatesDir)) {
+		for (const dir of fs.readdirSync(templatesDir)) {
+			const dirPath = path.join(templatesDir, dir);
+			if (fs.statSync(dirPath).isDirectory()) {
+				for (const file of fs.readdirSync(dirPath)) {
+					if (file.endsWith('.ts') || file.endsWith('.tsx')) {
+						filesToHash.push(`src/remotion/templates/${dir}/${file}`);
+					}
+				}
+			}
+		}
+	}
 
 	const hash = crypto.createHash('sha256');
 	for (const rel of filesToHash) {
@@ -70,14 +86,26 @@ export async function ensureBundle(projectRoot: string): Promise<string> {
 
 		// Dynamic import to avoid loading at startup
 		const {bundle} = await import('@remotion/bundler');
-		const {webpackOverride} = await import(path.join(projectRoot, 'src', 'remotion', 'webpack-override'));
+		const {enableTailwind} = await import('@remotion/tailwind');
 
 		const cacheDir = getCacheDir();
 		fs.mkdirSync(cacheDir, {recursive: true});
 
 		const bundlePath = await bundle({
 			entryPoint: path.join(projectRoot, 'src', 'remotion', 'index.ts'),
-			webpackOverride,
+			webpackOverride: (currentConfiguration) => {
+				const withTailwind = enableTailwind(currentConfiguration);
+				return {
+					...withTailwind,
+					resolve: {
+						...withTailwind.resolve,
+						alias: {
+							...(withTailwind.resolve?.alias ?? {}),
+							'@': path.resolve(projectRoot, 'src'),
+						},
+					},
+				};
+			},
 			outDir: cacheDir,
 		});
 

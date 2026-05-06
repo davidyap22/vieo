@@ -1,1 +1,0 @@
-读 docs/new-template-guide.md，然后帮我加一个新模板：

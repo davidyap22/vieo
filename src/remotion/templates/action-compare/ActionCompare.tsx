@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, interpolate} from 'remotion';
+import {autoFont, autoSpacing} from '@/lib/font-utils';
 import {z} from 'zod';
 import {
 	SubtitleOverlay, subtitleSchema,
@@ -55,6 +56,9 @@ export const ActionCompare: React.FC<ActionCompareProps> = (props) => {
 		leftAppearAt, actionAppearAt, rightAppearAt,
 		glowColor, leftGlowOn, leftGlowOff, rightGlowOn, rightGlowOff,
 	} = props;
+	const bgVideoStartFrom = (props as Record<string, unknown>).bgVideoStartFrom as number | undefined;
+	const bgVideoEndAt = (props as Record<string, unknown>).bgVideoEndAt as number | undefined;
+	const bgVideoMuted = (props as Record<string, unknown>).bgVideoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -107,15 +111,15 @@ export const ActionCompare: React.FC<ActionCompareProps> = (props) => {
 			}}>
 				<div style={{
 					fontSize: 48, fontWeight: 800, color: textColor,
-					fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-					letterSpacing: '0.3em',
+					fontFamily: autoFont(label),
+					letterSpacing: autoSpacing(label, '0.3em', '0.02em'),
 				}}>
 					{label}
 				</div>
 				<div style={{
 					fontSize: 14, color: 'rgba(224,216,192,0.6)',
 					fontFamily: 'sans-serif',
-					letterSpacing: '0.25em', textTransform: 'uppercase',
+					letterSpacing: autoSpacing(sub, '0.25em', '0.02em'), textTransform: 'uppercase',
 				}}>
 					{sub}
 				</div>
@@ -133,7 +137,7 @@ export const ActionCompare: React.FC<ActionCompareProps> = (props) => {
 			{/* Background */}
 			<AbsoluteFill style={{filter: filterCSS, overflow: 'hidden'}}>
 				{bgVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={bgVideoSrc} playbackRate={playbackRate} style={bgStyle} />
+					<SmartVideo renderMode={renderMode} src={bgVideoSrc} playbackRate={playbackRate} startFrom={bgVideoStartFrom ? Math.round(bgVideoStartFrom * fps) : undefined} endAt={bgVideoEndAt ? Math.round(bgVideoEndAt * fps) : undefined} muted={bgVideoMuted} style={bgStyle} />
 				) : bgImageSrc ? (
 					<Img src={bgImageSrc} style={bgStyle} />
 				) : null}
@@ -154,8 +158,8 @@ export const ActionCompare: React.FC<ActionCompareProps> = (props) => {
 					}}>
 						<div style={{
 							fontSize: actionSize, fontWeight: 900, color: textColor,
-							fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-							letterSpacing: '0.2em',
+							fontFamily: autoFont(actionWord),
+							letterSpacing: autoSpacing(actionWord, '0.2em', '0.01em'),
 						}}>
 							{actionWord}
 						</div>

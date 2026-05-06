@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring, interpolate} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoFontSize, autoSpacing} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -53,6 +54,9 @@ export const ProgressCards: React.FC<ProgressCardsProps> = (props) => {
 		cardWidth, cardHeight, bgDarken,
 		glowColor, card1GlowOn, card1GlowOff, card2GlowOn, card2GlowOff, card3GlowOn, card3GlowOff,
 	} = props;
+	const bgVideoStartFrom = (props as Record<string, unknown>).bgVideoStartFrom as number | undefined;
+	const bgVideoEndAt = (props as Record<string, unknown>).bgVideoEndAt as number | undefined;
+	const bgVideoMuted = (props as Record<string, unknown>).bgVideoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -132,21 +136,22 @@ export const ProgressCards: React.FC<ProgressCardsProps> = (props) => {
 					display: 'flex', flexDirection: 'column',
 					alignItems: 'center', justifyContent: 'center',
 					gap: 12,
+					overflow: 'hidden', wordBreak: 'break-word' as const,
 					boxShadow: glowAlpha > 0
 						? `0 0 50px ${glowColor}40, 0 0 60px ${glowColor}20`
 						: '0 0 30px rgba(184,150,46,0.15)',
 				}}>
 					<div style={{
-						fontSize: 52, fontWeight: 800, color: cardTextColor,
-						fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-						letterSpacing: '0.3em',
+						fontSize: autoFontSize(card.text, 52, 300), fontWeight: 800, color: cardTextColor,
+						fontFamily: autoFont(card.text),
+						letterSpacing: autoSpacing(card.text, '0.3em', '0.02em'),
 					}}>
 						{card.text}
 					</div>
 					<div style={{
-						fontSize: 16, color: 'rgba(232,213,160,0.7)',
+						fontSize: autoFontSize(card.sub, 16, 300), color: 'rgba(232,213,160,0.7)',
 						fontFamily: 'sans-serif',
-						letterSpacing: '0.3em', textTransform: 'uppercase',
+						letterSpacing: autoSpacing(card.sub, '0.3em', '0.02em'), textTransform: 'uppercase',
 					}}>
 						{card.sub}
 					</div>
@@ -164,7 +169,7 @@ export const ProgressCards: React.FC<ProgressCardsProps> = (props) => {
 			{/* Background */}
 			<AbsoluteFill style={{filter: filterCSS, overflow: 'hidden'}}>
 				{bgVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={bgVideoSrc} playbackRate={playbackRate} style={bgStyle} />
+					<SmartVideo renderMode={renderMode} src={bgVideoSrc} playbackRate={playbackRate} startFrom={bgVideoStartFrom ? Math.round(bgVideoStartFrom * fps) : undefined} endAt={bgVideoEndAt ? Math.round(bgVideoEndAt * fps) : undefined} muted={bgVideoMuted} style={bgStyle} />
 				) : bgImageSrc ? (
 					<Img src={bgImageSrc} style={bgStyle} />
 				) : null}

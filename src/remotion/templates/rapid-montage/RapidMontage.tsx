@@ -44,6 +44,9 @@ function getClip(props: Record<string, unknown>, i: number, fps: number) {
 	return {
 		src: (props[`clip${i}Src`] as string) || '',
 		duration: Math.max(1, Math.round(durationSec * fps)),
+		startFrom: props[`clip${i}StartFrom`] as number | undefined,
+		endAt: props[`clip${i}EndAt`] as number | undefined,
+		muted: props[`clip${i}Muted`] as boolean | undefined,
 	};
 }
 
@@ -63,12 +66,12 @@ export const RapidMontage: React.FC<RapidMontageProps> = (props) => {
 	const filterCSS = buildFilterCSS({filterGrayscale, filterBrightness, filterContrast, filterSepia, filterHueRotate, filterSaturate});
 
 	// Build clip timeline
-	const clips: {src: string; start: number; duration: number}[] = [];
+	const clips: {src: string; start: number; duration: number; startFrom?: number; endAt?: number; muted?: boolean}[] = [];
 	let cursor = 0;
 	for (let i = 1; i <= CLIP_COUNT; i++) {
 		const c = getClip(props as Record<string, unknown>, i, fps);
 		if (c.src) {
-			clips.push({src: c.src, start: cursor, duration: c.duration});
+			clips.push({src: c.src, start: cursor, duration: c.duration, startFrom: c.startFrom, endAt: c.endAt, muted: c.muted});
 			cursor += c.duration;
 		}
 	}
@@ -125,6 +128,9 @@ export const RapidMontage: React.FC<RapidMontageProps> = (props) => {
 				) : (
 					<SmartVideo
 						renderMode={renderMode} src={clip.src} playbackRate={playbackRate}
+						startFrom={clip.startFrom ? Math.round(clip.startFrom * fps) : undefined}
+						endAt={clip.endAt ? Math.round(clip.endAt * fps) : undefined}
+						muted={clip.muted}
 						style={{width: '100%', height: '100%', objectFit: 'cover'}}
 					/>
 				)}

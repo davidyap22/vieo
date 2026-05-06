@@ -1,5 +1,6 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring, interpolate} from 'remotion';
 import {z} from 'zod';
+import {autoFont, autoSpacing} from '@/lib/font-utils';
 import {
 	SubtitleOverlay, subtitleSchema,
 	SmartVideo, speedSchema,
@@ -53,6 +54,9 @@ export const TalkingProgress: React.FC<TalkingProgressProps> = (props) => {
 		cardBorderColor, cardBgColor, cardTextColor,
 		cardWidth, cardHeight,
 	} = props;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width, height} = useVideoConfig();
@@ -97,7 +101,7 @@ export const TalkingProgress: React.FC<TalkingProgressProps> = (props) => {
 				opacity: webcamSpring,
 			}}>
 				{webcamSrc ? (
-					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 				) : webcamImageSrc ? (
 					<Img src={webcamImageSrc} style={webcamContentStyle} />
 				) : (
@@ -136,8 +140,8 @@ export const TalkingProgress: React.FC<TalkingProgressProps> = (props) => {
 							}}>
 								<div style={{
 									fontSize: cardFontSize, fontWeight: 800, color: cardTextColor,
-									fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-									letterSpacing: '0.2em', textAlign: 'center',
+									fontFamily: autoFont(card.text),
+									letterSpacing: autoSpacing(card.text, '0.2em', '0.01em'), textAlign: 'center',
 									lineHeight: 1.3, whiteSpace: 'pre-line',
 								}}>
 									{card.text}
@@ -145,7 +149,7 @@ export const TalkingProgress: React.FC<TalkingProgressProps> = (props) => {
 								<div style={{
 									fontSize: 11, color: 'rgba(200,184,96,0.6)',
 									fontFamily: 'sans-serif',
-									letterSpacing: '0.2em', textTransform: 'uppercase',
+									letterSpacing: autoSpacing(card.sub, '0.2em', '0.01em'), textTransform: 'uppercase',
 								}}>
 									{card.sub}
 								</div>

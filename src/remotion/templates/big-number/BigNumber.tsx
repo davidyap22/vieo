@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, useCurrentFrame, useVideoConfig, spring} from 'remotion';
+import {autoFont, autoSpacing} from '@/lib/font-utils';
 import {z} from 'zod';
 import {
 	SubtitleOverlay, subtitleSchema,
@@ -47,6 +48,12 @@ export const BigNumber: React.FC<BigNumberProps> = (props) => {
 		webcamSize, webcamPosX, webcamPosY, webcamBorderColor,
 		cornerLabel, cornerSub,
 	} = props;
+	const bgVideoStartFrom = (props as Record<string, unknown>).bgVideoStartFrom as number | undefined;
+	const bgVideoEndAt = (props as Record<string, unknown>).bgVideoEndAt as number | undefined;
+	const bgVideoMuted = (props as Record<string, unknown>).bgVideoMuted as boolean | undefined;
+	const webcamStartFrom = (props as Record<string, unknown>).webcamStartFrom as number | undefined;
+	const webcamEndAt = (props as Record<string, unknown>).webcamEndAt as number | undefined;
+	const webcamMuted = (props as Record<string, unknown>).webcamMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -62,7 +69,7 @@ export const BigNumber: React.FC<BigNumberProps> = (props) => {
 			{/* Background image/video */}
 			<AbsoluteFill style={{filter: filterCSS, overflow: 'hidden'}}>
 				{bgVideoSrc ? (
-					<SmartVideo renderMode={renderMode} src={bgVideoSrc} playbackRate={playbackRate} style={bgStyle} />
+					<SmartVideo renderMode={renderMode} src={bgVideoSrc} playbackRate={playbackRate} startFrom={bgVideoStartFrom ? Math.round(bgVideoStartFrom * fps) : undefined} endAt={bgVideoEndAt ? Math.round(bgVideoEndAt * fps) : undefined} muted={bgVideoMuted} style={bgStyle} />
 				) : bgImageSrc ? (
 					<Img src={bgImageSrc} style={bgStyle} />
 				) : null}
@@ -80,8 +87,8 @@ export const BigNumber: React.FC<BigNumberProps> = (props) => {
 				position: 'absolute', top: 200, left: 0, right: 0,
 				textAlign: 'center',
 				fontSize: 36, fontWeight: 600, color: textColor,
-				fontFamily: '"Noto Sans SC", "Microsoft YaHei", sans-serif',
-				letterSpacing: '0.15em',
+				fontFamily: autoFont(topText),
+				letterSpacing: autoSpacing(topText, '0.15em', '0.01em'),
 				opacity: numSpring,
 			}}>
 				{topText}
@@ -118,7 +125,7 @@ export const BigNumber: React.FC<BigNumberProps> = (props) => {
 					{suffix && (
 						<div style={{
 							fontSize: suffixSize, fontWeight: 700, color: numberColor,
-							fontFamily: '"Noto Sans SC", serif',
+							fontFamily: autoFont(suffix),
 							opacity: 0.8,
 						}}>
 							{suffix}
@@ -138,7 +145,7 @@ export const BigNumber: React.FC<BigNumberProps> = (props) => {
 				boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
 			}}>
 				{webcamSrc ? (
-					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} style={webcamContentStyle} />
+					<SmartVideo renderMode={renderMode} src={webcamSrc} playbackRate={playbackRate} startFrom={webcamStartFrom ? Math.round(webcamStartFrom * fps) : undefined} endAt={webcamEndAt ? Math.round(webcamEndAt * fps) : undefined} muted={webcamMuted} style={webcamContentStyle} />
 				) : webcamImageSrc ? (
 					<Img src={webcamImageSrc} style={webcamContentStyle} />
 				) : (
@@ -153,7 +160,7 @@ export const BigNumber: React.FC<BigNumberProps> = (props) => {
 					background: 'rgba(120, 30, 30, 0.9)',
 					borderRadius: 8, padding: '8px 16px',
 				}}>
-					<div style={{fontSize: 16, fontWeight: 700, color: '#e0e0f0', fontFamily: '"Noto Sans SC", sans-serif'}}>
+					<div style={{fontSize: 16, fontWeight: 700, color: '#e0e0f0', fontFamily: autoFont(cornerLabel)}}>
 						{cornerLabel}
 					</div>
 					{cornerSub && (

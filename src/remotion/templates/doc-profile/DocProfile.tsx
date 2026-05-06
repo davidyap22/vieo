@@ -1,4 +1,5 @@
 import {AbsoluteFill, Img, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {autoFont, autoSpacing} from '@/lib/font-utils';
 import {z} from 'zod';
 import {SmartVideo, speedSchema, videoFilterSchema, buildFilterCSS} from '@/remotion/components';
 
@@ -59,6 +60,9 @@ export const DocProfile: React.FC<DocProfileProps> = (props) => {
 		filterGrayscale, filterBrightness, filterContrast, filterSepia, filterHueRotate, filterSaturate,
 		entrance,
 	} = props;
+	const videoStartFrom = (props as Record<string, unknown>).videoStartFrom as number | undefined;
+	const videoEndAt = (props as Record<string, unknown>).videoEndAt as number | undefined;
+	const videoMuted = (props as Record<string, unknown>).videoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
 	const {fps, width} = useVideoConfig();
@@ -106,7 +110,7 @@ export const DocProfile: React.FC<DocProfileProps> = (props) => {
 				{videoSrc ? (
 					isImageSrc(videoSrc)
 						? <Img src={videoSrc} style={mediaStyle} />
-						: <SmartVideo renderMode={renderMode} src={videoSrc} playbackRate={playbackRate} style={mediaStyle} />
+						: <SmartVideo renderMode={renderMode} src={videoSrc} playbackRate={playbackRate} startFrom={videoStartFrom ? Math.round(videoStartFrom * fps) : undefined} endAt={videoEndAt ? Math.round(videoEndAt * fps) : undefined} muted={videoMuted} style={mediaStyle} />
 				) : imageSrc ? (
 					<Img src={imageSrc} style={mediaStyle} />
 				) : (
@@ -132,14 +136,14 @@ export const DocProfile: React.FC<DocProfileProps> = (props) => {
 					</div>
 				)}
 				{nameCn && (
-					<div style={{color: nameCnColor, fontSize: nameCnSize, fontWeight: 900, fontFamily: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif', lineHeight: 1.2, marginBottom: 28, letterSpacing: 2}}>
+					<div style={{color: nameCnColor, fontSize: nameCnSize, fontWeight: 900, fontFamily: autoFont(nameCn), lineHeight: 1.2, marginBottom: 28, letterSpacing: 2}}>
 						{nameCn}
 					</div>
 				)}
 				{bulletLines.length > 0 && (
 					<div style={{display: 'flex', flexDirection: 'column', gap: 8}}>
 						{bulletLines.map((line, i) => (
-							<div key={i} style={{color: bulletColor, fontSize: bulletSize, fontFamily: '"Noto Sans SC", "PingFang SC", sans-serif', lineHeight: 1.5, display: 'flex', alignItems: 'flex-start', gap: 10}}>
+							<div key={i} style={{color: bulletColor, fontSize: bulletSize, fontFamily: autoFont(line), lineHeight: 1.5, display: 'flex', alignItems: 'flex-start', gap: 10}}>
 								<span style={{flexShrink: 0, marginTop: 2}}>·</span>
 								<span>{line}</span>
 							</div>
@@ -152,7 +156,7 @@ export const DocProfile: React.FC<DocProfileProps> = (props) => {
 			{subtitle && (
 				<div style={{position: 'absolute', bottom: 40, left: 0, width: width - pw, display: 'flex', justifyContent: 'center', opacity: subOpacity}}>
 					<div style={{background: subtitleBg, padding: '8px 28px', borderRadius: 6, backdropFilter: 'blur(8px)'}}>
-						<span style={{color: subtitleColor, fontSize: subtitleSize, fontWeight: 700, fontFamily: '"Noto Sans SC", "PingFang SC", sans-serif', letterSpacing: 4, textShadow: '0 2px 8px rgba(0,0,0,0.6)'}}>
+						<span style={{color: subtitleColor, fontSize: subtitleSize, fontWeight: 700, fontFamily: autoFont(subtitle), letterSpacing: autoSpacing(subtitle, '4px', '1px'), textShadow: '0 2px 8px rgba(0,0,0,0.6)'}}>
 							{subtitle}
 						</span>
 					</div>

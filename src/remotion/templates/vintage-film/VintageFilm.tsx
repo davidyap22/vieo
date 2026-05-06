@@ -42,9 +42,12 @@ export const VintageFilm: React.FC<VintageFilmProps> = (props) => {
 		videoZoom, videoOffsetX, videoOffsetY,
 		tintColor,
 	} = props;
+	const videoStartFrom = (props as Record<string, unknown>).videoStartFrom as number | undefined;
+	const videoEndAt = (props as Record<string, unknown>).videoEndAt as number | undefined;
+	const videoMuted = (props as Record<string, unknown>).videoMuted as boolean | undefined;
 
 	const frame = useCurrentFrame();
-	const {width, height} = useVideoConfig();
+	const {fps, width, height} = useVideoConfig();
 
 	const filterCSS = buildFilterCSS({filterGrayscale, filterBrightness, filterContrast, filterSepia, filterHueRotate, filterSaturate});
 	const videoEnded = videoDurationInFrames > 0 && frame >= videoDurationInFrames;
@@ -61,7 +64,7 @@ export const VintageFilm: React.FC<VintageFilmProps> = (props) => {
 				{!videoEnded && videoSrc ? (
 					isImageSrc(videoSrc)
 						? <Img src={videoSrc} style={contentStyle} />
-						: <SmartVideo renderMode={renderMode} src={videoSrc} playbackRate={playbackRate} style={contentStyle} />
+						: <SmartVideo renderMode={renderMode} src={videoSrc} playbackRate={playbackRate} startFrom={videoStartFrom ? Math.round(videoStartFrom * fps) : undefined} endAt={videoEndAt ? Math.round(videoEndAt * fps) : undefined} muted={videoMuted} style={contentStyle} />
 				) : imageSrc ? (
 					<Img src={imageSrc} style={contentStyle} />
 				) : (
